@@ -1,0 +1,17 @@
+name: Build Windows VST3
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -B build -A x64 -DDRAWNFX_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build build --config Release --target DRAWNFX_VST3 core_tests --parallel
+      - name: DSP tests
+        run: ctest --test-dir build -C Release -R core --output-on-failure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DRAWNFX-VST3-Windows
+          path: build/DRAWNFX_artefacts/Release/VST3/
